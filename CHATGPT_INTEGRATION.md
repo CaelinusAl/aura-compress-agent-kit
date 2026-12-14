@@ -10,6 +10,12 @@ Use the client connector authorization flow. Do not paste an Apify token into
 chat or store it in this repository. Confirm the discovered tool name and
 schema before invocation.
 
+The Actor's declared output schema is expected to describe the default dataset
+fields after the metadata-only Actor candidate is deployed. Until then, use
+the documented `dataset_schema.json` candidate as reference and do not invent
+fields from a result. The final billing receipt, when applicable, is a
+separate `BILLING_RESULT` key-value-store record, not the compressed payload.
+
 Current status:
 
 - Apify MCP discovery: verified read-only.

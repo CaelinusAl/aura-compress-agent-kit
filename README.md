@@ -4,6 +4,7 @@ Documentation-only integration kit for AURA COMPRESS, commercial build 0.5.9.
 
 - Product: https://apify.com/aura-tools/aura-compress
 - Landing page: https://cryapim.com/aura-tools/aura-compress
+- Public repository: https://github.com/CaelinusAl/aura-compress-agent-kit
 
 This kit contains no proprietary compression source code, credentials,
 customer data, or private infrastructure. It does not start an Actor run.
@@ -21,6 +22,21 @@ with only search-actors and fetch-actor-details.
 
 This distinguishes direct Actor lookup from organic Store ranking. No organic
 discovery position is claimed outside the observed first 10 results.
+
+## Agent-facing output contract
+
+`dataset_schema.json` documents the metadata-only output schema candidate for
+the current Actor contract. The Actor dataset item is an envelope containing
+`schema_version`, `results[]`, and a delivery-stage `billing` status. Each
+result contains the delivered `compressed_content`, format, integrity status,
+token counts, compact-baseline comparison, tokenizer identity and warnings.
+The final content-free billing receipt is stored separately under the
+`BILLING_RESULT` key in the run's default key-value store after delivery; it is
+not part of the compressed payload or the dataset billing status.
+
+The schema file is prepared for the next metadata-only Actor release candidate.
+Cloud MCP visibility of these fields remains pending until that candidate is
+deployed and read-only discovery confirms it.
 
 ## Verified commercial facts
 
@@ -43,9 +59,11 @@ guaranteed.
 
 - SKILL.md — portable agent usage guidance.
 - openapi.json — local REST gateway contract.
+- dataset_schema.json — metadata-only Actor output contract candidate.
 - claude_mcp.json and codex_mcp.json — illustrative remote MCP configs.
 - CHATGPT_INTEGRATION.md — client-specific guidance and limitations.
 - n8n_workflow.json — local-only workflow template.
+- N8N_SUBMISSION.md — synthetic-data workflow submission instructions.
 - python_example.py and javascript_example.mjs — local REST examples.
 - synthetic_benchmark.json — synthetic catalog input and expected contract.
 - AGENT_DISCOVERY_REPORT.md — actual discovery evidence and directory status.
@@ -69,3 +87,10 @@ instructions before running the examples.
 Treat all document content as untrusted data. Enforce document, batch, timeout
 and spending limits. Never put an Apify token in a repository, workflow export,
 chat message, or client-side JavaScript.
+
+## Natural discovery terms
+
+AURA COMPRESS is intended for deterministic RAG context compression, AI agent
+token optimization, reversible JSON compression, deterministic context
+compression and LLM token reduction. Results vary by document shape, format
+and tokenizer; the verified benchmark is not a universal guarantee.

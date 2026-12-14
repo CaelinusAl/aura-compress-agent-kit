@@ -1,0 +1,146 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "AURA COMPRESS dataset item",
+    "description": "One delivered AURA COMPRESS Actor dataset item. The compressed payload and token metrics are in results[]. The billing object is only a delivery-stage status; the final content-free billing receipt is stored separately under the BILLING_RESULT key in the run's default key-value store.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["schema_version", "results", "billing"],
+    "properties": {
+      "schema_version": {
+        "type": "string",
+        "title": "Gateway schema version",
+        "description": "Version of the Actor dataset envelope.",
+        "enum": ["aura.gateway.v1"],
+        "example": "aura.gateway.v1"
+      },
+      "results": {
+        "type": "array",
+        "title": "Compression results",
+        "description": "One compression result per submitted document. The compressed_content field contains the selected HTML, JSON, CSV, or AURA PACK V1 representation.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "document_id", "input_format", "output_format", "compressed_content", "metadata"],
+          "properties": {
+            "schema_version": {
+              "type": "string",
+              "title": "Result schema version",
+              "enum": ["aura.gateway.v1"],
+              "example": "aura.gateway.v1"
+            },
+            "document_id": {
+              "type": "string",
+              "title": "Document ID",
+              "description": "Customer-supplied or generated identifier for the input document.",
+              "example": "synthetic-catalog-001"
+            },
+            "input_format": {
+              "type": "string",
+              "title": "Input format",
+              "enum": ["html", "json", "csv"],
+              "example": "json"
+            },
+            "output_format": {
+              "type": "string",
+              "title": "Selected output format",
+              "description": "The safe selected representation. aura_pack_v1 is used only when supported and beneficial; otherwise the format-specific or original-safe representation is returned.",
+              "enum": ["html", "json", "csv", "aura_pack_v1"],
+              "example": "aura_pack_v1"
+            },
+            "compressed_content": {
+              "type": "string",
+              "title": "Compressed content",
+              "description": "The delivered compressed payload. It is data, not executable code.",
+              "example": "{\"version\":\"aura.pack.v1\",\"representation\":\"columns\"}"
+            },
+            "metadata": {
+              "type": "object",
+              "title": "Compression and token metadata",
+              "additionalProperties": false,
+              "required": [
+                "original_token_count",
+                "standard_compact_token_count",
+                "selected_output_token_count",
+                "effective_selected_token_count",
+                "tokens_saved_vs_original",
+                "incremental_tokens_saved_vs_compact",
+                "reduction_percentage_vs_original",
+                "incremental_reduction_percentage_vs_compact",
+                "format_explanation",
+                "format_explanation_tokens",
+                "net_token_savings",
+                "estimated_customer_cost_savings_usd",
+                "incremental_customer_cost_savings_usd",
+                "customer_startup_cost_usd",
+                "customer_platform_cost_usd",
+                "net_customer_benefit_usd",
+                "customer_token_price_source",
+                "customer_costs_source",
+                "customer_savings_verified",
+                "tokenizer_name",
+                "token_count_accuracy",
+                "integrity_status",
+                "recommended_billable_eligibility",
+                "warnings"
+              ],
+              "properties": {
+                "original_token_count": {"type": "integer", "minimum": 0, "title": "Original token count", "description": "Exact count for the selected cached tiktoken encoding only."},
+                "standard_compact_token_count": {"type": "integer", "minimum": 0, "title": "Compact baseline token count", "description": "Token count of the standard compact baseline used for incremental savings."},
+                "selected_output_token_count": {"type": "integer", "minimum": 0, "title": "Selected payload token count"},
+                "effective_selected_token_count": {"type": "integer", "minimum": 0, "title": "Effective selected token count", "description": "Selected payload plus format explanation overhead counted once."},
+                "tokens_saved_vs_original": {"type": "integer", "title": "Tokens saved versus original"},
+                "incremental_tokens_saved_vs_compact": {"type": "integer", "title": "Incremental tokens saved versus compact baseline"},
+                "reduction_percentage_vs_original": {"type": "number", "title": "Reduction versus original (%)"},
+                "incremental_reduction_percentage_vs_compact": {"type": "number", "title": "Incremental reduction versus compact baseline (%)"},
+                "format_explanation": {"type": "string", "title": "Format explanation", "description": "Instructions required to interpret AURA PACK output; included in effective token accounting."},
+                "format_explanation_tokens": {"type": "integer", "minimum": 0, "title": "Format explanation tokens"},
+                "net_token_savings": {"type": "integer", "title": "Net token savings"},
+                "estimated_customer_cost_savings_usd": {"type": "number", "title": "Estimated customer cost savings (USD)", "description": "Estimate only when based on a customer-declared price; not independently verified financial savings."},
+                "incremental_customer_cost_savings_usd": {"type": "number", "title": "Incremental customer cost savings (USD)"},
+                "customer_startup_cost_usd": {"type": "number", "minimum": 0, "title": "Customer startup cost allocation (USD)"},
+                "customer_platform_cost_usd": {"type": "number", "minimum": 0, "title": "Customer platform cost allocation (USD)"},
+                "net_customer_benefit_usd": {"type": "number", "title": "Net customer benefit (USD)", "description": "Not verified unless the independent price and applicable customer costs are explicitly verified."},
+                "customer_token_price_source": {"type": "string", "title": "Customer token price source", "enum": ["unknown", "declared_unverified", "independently_verified"]},
+                "customer_costs_source": {"type": "string", "title": "Customer cost source", "enum": ["unknown", "independently_verified"]},
+                "customer_savings_verified": {"type": "boolean", "title": "Customer savings independently verified"},
+                "tokenizer_name": {"type": "string", "title": "Tokenizer", "enum": ["cl100k_base"], "example": "cl100k_base"},
+                "token_count_accuracy": {"type": "string", "title": "Token count accuracy", "description": "Identifies the selected tokenizer and the limitation that counts are not exact for non-OpenAI model tokenizers."},
+                "integrity_status": {"type": "string", "title": "Integrity status", "enum": ["verified", "fallback_original", "failed"]},
+                "recommended_billable_eligibility": {"type": "boolean", "title": "Recommended billable eligibility", "description": "Informational eligibility recommendation; it is not a billing receipt."},
+                "warnings": {"type": "array", "title": "Warnings", "items": {"type": "string"}}
+              }
+            }
+          }
+        }
+      },
+      "billing": {
+        "type": "object",
+        "title": "Delivery-stage billing status",
+        "description": "This dataset field is not the final billing receipt. The final content-free receipt is written after delivery to the BILLING_RESULT key in the run's default key-value store.",
+        "additionalProperties": false,
+        "required": ["status", "message"],
+        "properties": {
+          "status": {"type": "string", "enum": ["pending_delivery_receipt"], "example": "pending_delivery_receipt"},
+          "message": {"type": "string", "example": "Billing receipt is stored separately after delivery."}
+        }
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Compression results",
+      "description": "Delivered AURA COMPRESS results and token integrity metadata.",
+      "transformation": {"fields": ["schema_version", "results", "billing"]},
+      "display": {
+        "component": "table",
+        "properties": {
+          "schema_version": {"label": "Schema", "format": "text"},
+          "results": {"label": "Results", "format": "array"},
+          "billing": {"label": "Delivery billing status", "format": "object"}
+        }
+      }
+    }
+  }
+}
