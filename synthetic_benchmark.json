@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "tokenizer": "cl100k_base",
+  "input": {
+    "document_id": "synthetic-catalog-001",
+    "input_format": "json",
+    "content": "{\"products\":[{\"id\":\"p-1\",\"name\":\"İstanbul çayı\",\"stock\":true},{\"id\":\"p-2\",\"name\":\"Café au lait\",\"stock\":false}]}"
+  },
+  "expected_contract": {
+    "integrity_status": "verified",
+    "allowed_output_formats": ["json", "aura_pack_v1"],
+    "semantic_equivalence_required": true,
+    "tokenizer_name": "cl100k_base"
+  },
+  "published_cloud_example": {
+    "original_tokens": 463,
+    "compact_json_tokens": 439,
+    "aura_pack_payload_tokens": 236,
+    "format_explanation_tokens": 37,
+    "effective_aura_pack_tokens": 273,
+    "original_reduction_percentage": 41.04,
+    "incremental_reduction_percentage_vs_compact": 37.81,
+    "integrity": "verified"
+  },
+  "note": "The published cloud example is not a guarantee for this synthetic input."
+}

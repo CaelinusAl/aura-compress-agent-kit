@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "aura-compress-apify": {
+      "url": "https://mcp.apify.com?tools=aura-tools/aura-compress"
+    }
+  }
+}

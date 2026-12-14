@@ -1,0 +1,176 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AURA COMPRESS Local Gateway",
+    "version": "aura.gateway.v1",
+    "description": "Local-only deterministic HTML, JSON and CSV compression gateway. Not a public hosted API."
+  },
+  "servers": [{"url": "http://127.0.0.1:8765", "description": "Local loopback gateway"}],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {"200": {"description": "Gateway health", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/capabilities": {
+      "get": {
+        "operationId": "capabilities",
+        "responses": {"200": {"description": "Supported tools and limits", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/v1/analyze": {
+      "post": {
+        "operationId": "analyzeContext",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ContextRequest"}}}},
+        "responses": {
+          "200": {"description": "Analysis results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/BatchResponse"}}}},
+          "422": {"$ref": "#/components/responses/ValidationError"}
+        }
+      }
+    },
+    "/v1/compress": {
+      "post": {
+        "operationId": "compressContext",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ContextRequest"}}}},
+        "responses": {
+          "200": {"description": "Compression results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/BatchResponse"}}}},
+          "422": {"$ref": "#/components/responses/ValidationError"}
+        }
+      }
+    },
+    "/v1/unpack": {
+      "post": {
+        "operationId": "unpackContext",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UnpackRequest"}}}},
+        "responses": {
+          "200": {"description": "Restored JSON results", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UnpackResponse"}}}},
+          "422": {"$ref": "#/components/responses/ValidationError"}
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "ValidationError": {
+        "description": "Request validation failed",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}
+      }
+    },
+    "schemas": {
+      "DocumentInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input_format", "content"],
+        "properties": {
+          "document_id": {"type": "string", "minLength": 1, "maxLength": 200},
+          "input_format": {"type": "string", "enum": ["html", "json", "csv"]},
+          "content": {"type": "string"},
+          "max_nesting_depth": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 50},
+          "timeout_ms": {"type": "integer", "minimum": 1, "maximum": 300000, "default": 30000}
+        }
+      },
+      "ContextRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["documents"],
+        "properties": {
+          "schema_version": {"type": "string", "enum": ["aura.gateway.v1"], "default": "aura.gateway.v1"},
+          "documents": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/components/schemas/DocumentInput"}},
+          "tokenizer_name": {"type": "string", "enum": ["cl100k_base"], "default": "cl100k_base"},
+          "customer_token_cost_per_1k_usd": {"type": "number", "minimum": 0, "maximum": 1000, "default": 0},
+          "minimum_savings_percentage": {"type": "number", "minimum": 0, "maximum": 100, "default": 0},
+          "use_aura_pack": {"type": "boolean", "default": true}
+        }
+      },
+      "Metadata": {
+        "type": "object",
+        "required": ["original_token_count", "standard_compact_token_count", "selected_output_token_count", "effective_selected_token_count", "integrity_status", "tokenizer_name"],
+        "properties": {
+          "original_token_count": {"type": "integer", "minimum": 0},
+          "standard_compact_token_count": {"type": "integer", "minimum": 0},
+          "selected_output_token_count": {"type": "integer", "minimum": 0},
+          "effective_selected_token_count": {"type": "integer", "minimum": 0},
+          "tokens_saved_vs_original": {"type": "integer"},
+          "incremental_tokens_saved_vs_compact": {"type": "integer"},
+          "reduction_percentage_vs_original": {"type": "number"},
+          "incremental_reduction_percentage_vs_compact": {"type": "number"},
+          "format_explanation": {"type": "string"},
+          "format_explanation_tokens": {"type": "integer", "minimum": 0},
+          "net_token_savings": {"type": "integer"},
+          "estimated_customer_cost_savings_usd": {"type": "number"},
+          "incremental_customer_cost_savings_usd": {"type": "number"},
+          "customer_startup_cost_usd": {"type": "number"},
+          "customer_platform_cost_usd": {"type": "number"},
+          "net_customer_benefit_usd": {"type": "number"},
+          "customer_token_price_source": {"type": "string", "enum": ["unknown", "declared_unverified", "independently_verified"]},
+          "customer_costs_source": {"type": "string", "enum": ["unknown", "independently_verified"]},
+          "customer_savings_verified": {"type": "boolean"},
+          "tokenizer_name": {"type": "string"},
+          "token_count_accuracy": {"type": "string"},
+          "integrity_status": {"type": "string", "enum": ["verified", "fallback_original", "failed"]},
+          "recommended_billable_eligibility": {"type": "boolean"},
+          "warnings": {"type": "array", "items": {"type": "string"}}
+        }
+      },
+      "ResultItem": {
+        "type": "object",
+        "required": ["schema_version", "document_id", "input_format", "output_format", "compressed_content", "metadata"],
+        "properties": {
+          "schema_version": {"type": "string", "enum": ["aura.gateway.v1"]},
+          "document_id": {"type": "string"},
+          "input_format": {"type": "string", "enum": ["html", "json", "csv"]},
+          "output_format": {"type": "string", "enum": ["html", "json", "csv", "aura_pack_v1"]},
+          "compressed_content": {"type": "string"},
+          "metadata": {"$ref": "#/components/schemas/Metadata"}
+        }
+      },
+      "BatchResponse": {
+        "type": "object",
+        "required": ["schema_version", "results"],
+        "properties": {
+          "schema_version": {"type": "string", "enum": ["aura.gateway.v1"]},
+          "results": {"type": "array", "items": {"oneOf": [{"$ref": "#/components/schemas/ResultItem"}, {"$ref": "#/components/schemas/AnalysisItem"}]}}
+        }
+      },
+      "AnalysisItem": {
+        "type": "object",
+        "required": ["schema_version", "document_id", "input_format", "supported_strategies", "recommended_strategy", "metadata"],
+        "properties": {
+          "schema_version": {"type": "string", "enum": ["aura.gateway.v1"]},
+          "document_id": {"type": "string"},
+          "input_format": {"type": "string", "enum": ["html", "json", "csv"]},
+          "supported_strategies": {"type": "array", "items": {"type": "string"}},
+          "recommended_strategy": {"type": "string"},
+          "metadata": {"$ref": "#/components/schemas/Metadata"}
+        }
+      },
+      "UnpackRequest": {
+        "type": "object",
+        "required": ["content", "input_format"],
+        "properties": {
+          "schema_version": {"type": "string", "enum": ["aura.gateway.v1"], "default": "aura.gateway.v1"},
+          "document_id": {"type": "string"},
+          "input_format": {"type": "string", "enum": ["aura_pack_v1", "json"]},
+          "content": {"type": "string"},
+          "tokenizer_name": {"type": "string", "enum": ["cl100k_base"], "default": "cl100k_base"},
+          "max_nesting_depth": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 50}
+        }
+      },
+      "UnpackResponse": {
+        "type": "object",
+        "required": ["schema_version", "results"],
+        "properties": {"schema_version": {"type": "string", "enum": ["aura.gateway.v1"]}, "results": {"type": "array", "items": {"type": "object"}}}
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["schema_version", "error", "detail"],
+        "properties": {
+          "schema_version": {"type": "string", "enum": ["aura.gateway.v1"]},
+          "error": {"type": "string"},
+          "detail": {"type": "string"}
+        }
+      }
+    }
+  }
+}

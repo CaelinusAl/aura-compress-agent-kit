@@ -1,0 +1,47 @@
+{
+  "name": "AURA COMPRESS — Local Synthetic JSON",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { schema_version: 'aura.gateway.v1', documents: [{ document_id: 'synthetic-catalog-001', input_format: 'json', content: JSON.stringify({ products: [{ id: 'p-1', name: 'İstanbul çayı', stock: true }, { id: 'p-2', name: 'Café au lait', stock: false }] }) }], tokenizer_name: 'cl100k_base', use_aura_pack: true } }];"
+      },
+      "id": "synthetic-input",
+      "name": "Synthetic Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/v1/compress",
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "local-compress",
+      "name": "AURA COMPRESS Local Gateway",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {"main": [[{"node": "Synthetic Input", "type": "main", "index": 0}]]},
+    "Synthetic Input": {"main": [[{"node": "AURA COMPRESS Local Gateway", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"},
+  "versionId": "aura-discovery-kit-v1",
+  "meta": {"templateCredsSetupCompleted": false},
+  "tags": []
+}
