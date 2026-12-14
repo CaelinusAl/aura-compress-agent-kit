@@ -11,6 +11,12 @@ The workflow is submission-ready as documentation, but it has not been
 submitted to the n8n template review process. n8n Creator Dashboard review and
 account eligibility remain owner-controlled steps.
 
+`n8n_cloud_workflow.json` is a separate inactive cloud-ready template. It uses
+the official Apify Actor REST API, a customer-owned n8n header credential, a
+finite `$0.05` `maxTotalChargeUsd` cap, synthetic input, read-only dataset and
+`BILLING_RESULT` retrieval, and an output-contract validation node. It has not
+been executed.
+
 ## Before an authorized cloud adaptation
 
 1. Duplicate the workflow rather than changing the published synthetic example.
@@ -26,6 +32,8 @@ account eligibility remain owner-controlled steps.
 6. Check the returned `integrity_status`, effective token count,
    incremental savings versus compact JSON and billing receipt status before
    using the result downstream.
+7. Treat `live_execution_verified: false` in the cloud template verifier as the
+   default until a separately authorized customer run is validated.
 
 ## Commercial disclosure
 

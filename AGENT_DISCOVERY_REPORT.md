@@ -16,8 +16,11 @@ credentialed call was performed.
 
 Direct fetch-actor-details for aura-tools/aura-compress returned the Actor URL,
 description, README, input schema and pricing. The required input field is
-documents. The declared output schema was an empty object in the observed MCP
-response, so agents must not invent output fields.
+documents. The declared output schema was initially empty before the metadata
+release. After the owner-approved build 0.5.10, read-only MCP discovery with
+`outputSchema` enabled returned the declared dataset schema, including the
+`schema_version`, `results`, `billing`, `compressed_content`, integrity and
+token-metric fields documented in this repository.
 
 ## Organic search results
 
@@ -38,20 +41,21 @@ This is a measured snapshot, not a permanent ranking claim.
 ## Integration status
 
 - Apify MCP discovery: VERIFIED
-- Direct Actor details: VERIFIED
+- Direct Actor details and output schema: VERIFIED for build 0.5.10
 - MCP Actor invocation: NOT RUN
 - Local REST examples: PREPARED, not executed in this task
 - ChatGPT, Claude and Codex connectors: UNVERIFIED
-- n8n workflow: PREPARED, local-only and not submitted
+- n8n workflows: local and cloud-ready templates prepared, not executed or submitted
 
 ## Directory eligibility at the time of the discovery test
 
 | Directory | Status | Reason |
 |---|---|---|
 | Official MCP Registry | NOT READY | No owner-controlled public MCP server or public package is published in this task. |
-| Glama | NOT READY | No owner-controlled public connector endpoint or registry listing exists. |
+| Glama | NOT ELIGIBLE | The selected Apify MCP endpoint is shared Apify infrastructure, not AURA-owned. |
 | n8n templates | KIT READY | Submission requires creator account, testing and Creator Dashboard review. |
-| Public GitHub docs repository | PUBLISHED SEPARATELY | This report records the pre-publication discovery snapshot; repository status is verified in the repository README. |
+| Public GitHub docs repository | PUBLISHED | Repository URL is listed in the repository README. |
+| Smithery | NOT ELIGIBLE | Deprecated connection services are not used; no independent MCP server exists. |
 | Other directories | UNVERIFIED | No submission or listing was performed. |
 
 The local MCP server must not be represented as a public MCP server. The

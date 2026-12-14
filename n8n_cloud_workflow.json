@@ -1,0 +1,116 @@
+{
+  "name": "AURA COMPRESS — Apify Cloud Synthetic Template",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-cloud",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { schema_version: 'aura.gateway.v1', documents: [{ document_id: 'synthetic-catalog-001', input_format: 'json', content: JSON.stringify({ products: [{ id: 'p-1', name: 'İstanbul çayı', stock: true }, { id: 'p-2', name: 'Café au lait', stock: false }] }) }], tokenizer_name: 'cl100k_base', use_aura_pack: true, request_id: 'n8n-synthetic-cloud-template' } }];"
+      },
+      "id": "synthetic-cloud-input",
+      "name": "Synthetic Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/aura-tools~aura-compress/runs?waitForFinish=45&maxTotalChargeUsd=0.05",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {"timeout": 60000}
+      },
+      "id": "start-cloud-actor",
+      "name": "Start AURA COMPRESS Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300],
+      "notesInFlow": true,
+      "notes": "Requires the customer-owned Apify Bearer credential. The finite maxTotalChargeUsd limit is explicit. Keep inactive until the customer authorizes a cloud run.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CUSTOMER_CONFIGURE_IN_N8N",
+          "name": "AURA COMPRESS — customer-owned Apify credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/datasets/' + $json.data.defaultDatasetId + '/items?clean=true&limit=100' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {"timeout": 30000}
+      },
+      "id": "get-cloud-dataset",
+      "name": "Get AURA COMPRESS Dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 220],
+      "notesInFlow": true,
+      "notes": "Read-only retrieval of the delivered dataset. The response must contain schema_version, results and billing.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CUSTOMER_CONFIGURE_IN_N8N",
+          "name": "AURA COMPRESS — customer-owned Apify credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/key-value-stores/' + $node['Start AURA COMPRESS Actor'].json.data.defaultKeyValueStoreId + '/records/BILLING_RESULT' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {"timeout": 30000}
+      },
+      "id": "get-cloud-receipt",
+      "name": "Get BILLING_RESULT Receipt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 380],
+      "notesInFlow": true,
+      "notes": "Read-only retrieval of the separate content-free billing receipt after delivery.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CUSTOMER_CONFIGURE_IN_N8N",
+          "name": "AURA COMPRESS — customer-owned Apify credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const datasetResponse = $node['Get AURA COMPRESS Dataset'].json; const items = Array.isArray(datasetResponse) ? datasetResponse : (datasetResponse.items || datasetResponse.data || []); const envelope = Array.isArray(items) ? items[0] : items; const result = envelope?.results?.[0]; const metadata = result?.metadata; const receipt = $node['Get BILLING_RESULT Receipt'].json; const required = ['schema_version', 'results', 'billing']; const resultRequired = ['document_id', 'input_format', 'output_format', 'compressed_content', 'metadata']; const metadataRequired = ['original_token_count', 'standard_compact_token_count', 'selected_output_token_count', 'effective_selected_token_count', 'incremental_tokens_saved_vs_compact', 'tokenizer_name', 'integrity_status']; const dataset_contract_verified = required.every((key) => envelope && key in envelope) && resultRequired.every((key) => result && key in result) && metadataRequired.every((key) => metadata && key in metadata); return [{ json: { schema_version: 'aura.n8n.verification.v1', dataset_contract_verified, billing_receipt_retrieved: !!receipt, integrity_status: metadata?.integrity_status || 'unverified', tokenizer_name: metadata?.tokenizer_name || 'unverified', effective_selected_token_count: metadata?.effective_selected_token_count ?? null, incremental_tokens_saved_vs_compact: metadata?.incremental_tokens_saved_vs_compact ?? null, billing_receipt_location: 'default key-value store: BILLING_RESULT', live_execution_verified: false, message: 'Template validation is illustrative until a customer-authorized run is performed.' } }];"
+      },
+      "id": "validate-cloud-output",
+      "name": "Validate Output Contract",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1240, 300],
+      "notesInFlow": true,
+      "notes": "Checks the documented dataset envelope and separate receipt. It does not authorize billing or guarantee monetary savings."
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {"main": [[{"node": "Synthetic Input", "type": "main", "index": 0}]]},
+    "Synthetic Input": {"main": [[{"node": "Start AURA COMPRESS Actor", "type": "main", "index": 0}]]},
+    "Start AURA COMPRESS Actor": {"main": [[{"node": "Get AURA COMPRESS Dataset", "type": "main", "index": 0}, {"node": "Get BILLING_RESULT Receipt", "type": "main", "index": 0}]]},
+    "Get AURA COMPRESS Dataset": {"main": [[{"node": "Validate Output Contract", "type": "main", "index": 0}]]},
+    "Get BILLING_RESULT Receipt": {"main": [[{"node": "Validate Output Contract", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"},
+  "versionId": "aura-cloud-template-v1",
+  "meta": {"templateCredsSetupCompleted": false},
+  "tags": []
+}

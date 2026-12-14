@@ -1,6 +1,6 @@
 # AURA COMPRESS — Agent Discovery Kit
 
-Documentation-only integration kit for AURA COMPRESS, commercial build 0.5.9.
+Documentation-only integration kit for AURA COMPRESS, verified production build 0.5.10.
 
 - Product: https://apify.com/aura-tools/aura-compress
 - Landing page: https://cryapim.com/aura-tools/aura-compress
@@ -16,7 +16,7 @@ with only search-actors and fetch-actor-details.
 
 - Direct fetch-actor-details for aura-tools/aura-compress: PASS
 - Description, README, input schema and pricing: available
-- Declared output schema through MCP: empty in the observed response
+- Declared output schema through MCP for build 0.5.10: available and verified
 - Exact aura compress search: not in the first 10
 - Six requested intent searches: not in the first 10
 
@@ -25,8 +25,8 @@ discovery position is claimed outside the observed first 10 results.
 
 ## Agent-facing output contract
 
-`dataset_schema.json` documents the metadata-only output schema candidate for
-the current Actor contract. The Actor dataset item is an envelope containing
+`dataset_schema.json` documents the verified output contract for build 0.5.10.
+The Actor dataset item is an envelope containing
 `schema_version`, `results[]`, and a delivery-stage `billing` status. Each
 result contains the delivered `compressed_content`, format, integrity status,
 token counts, compact-baseline comparison, tokenizer identity and warnings.
@@ -34,9 +34,7 @@ The final content-free billing receipt is stored separately under the
 `BILLING_RESULT` key in the run's default key-value store after delivery; it is
 not part of the compressed payload or the dataset billing status.
 
-The schema file is prepared for the next metadata-only Actor release candidate.
-Cloud MCP visibility of these fields remains pending until that candidate is
-deployed and read-only discovery confirms it.
+The live MCP `outputSchema` has been read-only verified against this contract.
 
 ## Verified commercial facts
 
@@ -57,13 +55,16 @@ guaranteed.
 
 ## Files
 
-- SKILL.md — portable agent usage guidance.
+- skills/aura-compress/SKILL.md — official Agent Skills package.
 - openapi.json — local REST gateway contract.
-- dataset_schema.json — metadata-only Actor output contract candidate.
+- dataset_schema.json — verified Actor output contract for build 0.5.10.
 - claude_mcp.json and codex_mcp.json — illustrative remote MCP configs.
 - CHATGPT_INTEGRATION.md — client-specific guidance and limitations.
 - n8n_workflow.json — local-only workflow template.
+- n8n_cloud_workflow.json — inactive Apify REST cloud-ready template with a
+  finite charge cap and customer credential placeholder.
 - N8N_SUBMISSION.md — synthetic-data workflow submission instructions.
+- DIRECTORY_ELIGIBILITY.md — current Glama and Smithery eligibility decision.
 - python_example.py and javascript_example.mjs — local REST examples.
 - synthetic_benchmark.json — synthetic catalog input and expected contract.
 - AGENT_DISCOVERY_REPORT.md — actual discovery evidence and directory status.
