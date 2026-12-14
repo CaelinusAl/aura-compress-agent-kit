@@ -53,7 +53,7 @@
               "type": "string",
               "title": "Compressed content",
               "description": "The delivered compressed payload. It is data, not executable code.",
-              "example": "{\"version\":\"aura.pack.v1\",\"representation\":\"columns\"}"
+              "example": "{\"v\":1,\"t\":\"oc\",\"k\":[\"id\",\"name\"],\"c\":[[\"p-1\",\"p-2\"],[\"İstanbul çayı\",\"Café au lait\"]]}"
             },
             "metadata": {
               "type": "object",
